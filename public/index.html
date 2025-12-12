@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SSE Mock - Whistle 插件</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-tertiary: #21262d;
+      --bg-hover: #30363d;
+      --border-color: #30363d;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --text-muted: #6e7681;
+      --accent-primary: #58a6ff;
+      --accent-secondary: #238636;
+      --accent-danger: #f85149;
+      --accent-warning: #d29922;
+      --accent-purple: #a371f7;
+      --accent-cyan: #39c5cf;
+      --shadow-lg: 0 8px 24px rgba(0,0,0,0.4);
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* 背景效果 */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(ellipse at 20% 20%, rgba(88, 166, 255, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(163, 113, 247, 0.08) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* 头部 */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-purple) 100%);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .logo h1 {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-purple) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .logo-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* 主布局 */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr 400px;
+      gap: 24px;
+      min-height: calc(100vh - 150px);
+    }
+
+    /* 卡片样式 */
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-body {
+      padding: 16px 20px;
+    }
+
+    /* 配置列表 */
+    .config-list {
+      list-style: none;
+      max-height: calc(100vh - 300px);
+      overflow-y: auto;
+    }
+
+    .config-item {
+      padding: 12px 20px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border-color);
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .config-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .config-item.active {
+      background: var(--bg-tertiary);
+      border-left: 3px solid var(--accent-primary);
+    }
+
+    .config-item-info {
+      flex: 1;
+    }
+
+    .config-item-name {
+      font-weight: 500;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .config-item-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .config-item-actions {
+      display: flex;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .config-item:hover .config-item-actions {
+      opacity: 1;
+    }
+
+    /* 按钮样式 */
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #4c9aff;
+      box-shadow: 0 0 16px rgba(88, 166, 255, 0.3);
+    }
+
+    .btn-success {
+      background: var(--accent-secondary);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #2ea043;
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--accent-danger);
+      border: 1px solid var(--accent-danger);
+    }
+
+    .btn-danger:hover {
+      background: var(--accent-danger);
+      color: white;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 8px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-icon:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .btn-icon.danger:hover {
+      background: rgba(248, 81, 73, 0.1);
+      color: var(--accent-danger);
+    }
+
+    /* 表单样式 */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+    }
+
+    .form-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    textarea.form-input {
+      min-height: 200px;
+      resize: vertical;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* 消息编辑器 */
+    .message-editor {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .message-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .message-item {
+      display: grid;
+      grid-template-columns: 1fr 100px auto;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      align-items: center;
+    }
+
+    .message-item:last-child {
+      border-bottom: none;
+    }
+
+    .message-data {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--accent-cyan);
+      background: var(--bg-primary);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .message-delay {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .message-delay input {
+      width: 60px;
+      padding: 4px 8px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .add-message-btn {
+      padding: 12px 16px;
+      background: var(--bg-primary);
+      border: none;
+      color: var(--accent-primary);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+      width: 100%;
+    }
+
+    .add-message-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    /* 预览面板 */
+    .preview-panel {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .preview-output {
+      flex: 1;
+      background: var(--bg-primary);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-y: auto;
+      max-height: calc(100vh - 350px);
+      min-height: 300px;
+    }
+
+    .preview-output:empty::before {
+      content: '点击 "测试运行" 查看 SSE 输出...';
+      color: var(--text-muted);
+    }
+
+    .sse-event {
+      margin-bottom: 8px;
+      padding: 8px 12px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--accent-cyan);
+    }
+
+    .sse-event-type {
+      color: var(--accent-purple);
+      font-size: 11px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .sse-event-data {
+      color: var(--accent-cyan);
+      word-break: break-all;
+    }
+
+    /* 提示框 */
+    .tip-box {
+      background: rgba(88, 166, 255, 0.1);
+      border: 1px solid rgba(88, 166, 255, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .tip-box code {
+      background: var(--bg-tertiary);
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent-warning);
+    }
+
+    /* 复选框 */
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent-primary);
+    }
+
+    /* 动画 */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 20px;
+      box-shadow: var(--shadow-lg);
+      z-index: 1000;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .toast.success {
+      border-color: var(--accent-secondary);
+    }
+
+    .toast.error {
+      border-color: var(--accent-danger);
+    }
+
+    /* 模态框 */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .modal {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      width: 90%;
+      max-width: 600px;
+      max-height: 80vh;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .modal-body {
+      padding: 20px;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    /* 滚动条样式 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--bg-hover);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    /* 响应式 */
+    @media (max-width: 1200px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">📡</div>
+        <div>
+          <h1>SSE Mock</h1>
+          <div class="logo-subtitle">Whistle 插件 - 模拟 Server-Sent Events 流数据</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="createNewConfig()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2z"/>
+        </svg>
+        新建配置
+      </button>
+    </header>
+
+    <div class="main-layout">
+      <!-- 配置列表 -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/>
+              <path d="M4 5.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5zM4 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 4 8zm0 2.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5z"/>
+            </svg>
+            配置列表
+          </span>
+        </div>
+        <ul class="config-list" id="configList">
+          <!-- 动态加载 -->
+        </ul>
+      </div>
+
+      <!-- 编辑器 -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z"/>
+            </svg>
+            配置编辑器
+          </span>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-ghost" onclick="saveCurrentConfig()">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M2 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H9.5a1 1 0 0 0-1 1v7.293l2.146-2.147a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-3-3a.5.5 0 1 1 .708-.708L7.5 9.293V2a2 2 0 0 1 2-2H14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h2.5a.5.5 0 0 1 0 1H2z"/>
+              </svg>
+              保存
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label">配置名称</label>
+            <input type="text" class="form-input" id="configName" placeholder="例如: default, chatgpt, custom">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">描述</label>
+            <input type="text" class="form-input" id="configDesc" placeholder="配置描述（可选）">
+          </div>
+
+          <div class="form-group">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+              <label class="form-label" style="margin-bottom: 0;">SSE 消息列表</label>
+              <button class="btn btn-ghost" onclick="openBatchImport()" style="padding: 4px 12px; font-size: 12px;">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="margin-right: 4px;">
+                  <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                  <path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/>
+                </svg>
+                批量导入
+              </button>
+            </div>
+            <div class="message-editor">
+              <div class="message-list" id="messageList">
+                <!-- 动态加载 -->
+              </div>
+              <button class="add-message-btn" onclick="addMessage()">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2z"/>
+                </svg>
+                添加消息
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="checkbox-group">
+              <input type="checkbox" id="configLoop">
+              <label for="configLoop">循环播放</label>
+            </div>
+          </div>
+
+          <div class="tip-box">
+            <strong>使用说明：</strong><br>
+            在 Whistle 规则中添加：<code>域名/路径 sse-mock://配置名称</code><br>
+            例如：<code>api.example.com/chat/stream sse-mock://chatgpt</code>
+          </div>
+        </div>
+      </div>
+
+      <!-- 预览面板 -->
+      <div class="card preview-panel">
+        <div class="card-header">
+          <span class="card-title">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M2.5 0A2.5 2.5 0 0 0 0 2.5v11A2.5 2.5 0 0 0 2.5 16h11a2.5 2.5 0 0 0 2.5-2.5v-11A2.5 2.5 0 0 0 13.5 0h-11zM1 2.5A1.5 1.5 0 0 1 2.5 1h11A1.5 1.5 0 0 1 15 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 13.5v-11z"/>
+              <path d="M3 4.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zm0 4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zm0 4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5z"/>
+            </svg>
+            预览输出
+          </span>
+          <button class="btn btn-success" onclick="testSSE()">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M11.596 8.697l-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/>
+            </svg>
+            测试运行
+          </button>
+        </div>
+        <div class="card-body" style="flex: 1; display: flex; flex-direction: column;">
+          <div class="preview-output" id="previewOutput"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 编辑消息模态框 -->
+  <div class="modal-overlay" id="editModal" style="display: none;">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">编辑消息</span>
+        <button class="btn-icon" onclick="closeEditModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">数据内容</label>
+          <textarea class="form-input" id="editMessageData" placeholder="输入 SSE 数据内容，支持 JSON 格式"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">事件类型（可选）</label>
+          <input type="text" class="form-input" id="editMessageEvent" placeholder="例如: message, update">
+        </div>
+        <div class="form-group">
+          <label class="form-label">延迟时间 (ms)</label>
+          <input type="number" class="form-input" id="editMessageDelay" value="100" min="0">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeEditModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveEditMessage()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 批量导入模态框 -->
+  <div class="modal-overlay" id="batchImportModal" style="display: none;">
+    <div class="modal" style="max-width: 800px;">
+      <div class="modal-header">
+        <span class="modal-title">批量导入 SSE 数据</span>
+        <button class="btn-icon" onclick="closeBatchImport()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">粘贴原始 SSE 数据流</label>
+          <textarea class="form-input" id="batchSSEData" style="min-height: 300px; font-family: 'JetBrains Mono', monospace;" placeholder="粘贴 SSE 数据，支持以下格式：
+
+格式1 - 标准 SSE 格式：
+data: {&quot;choices&quot;:[{&quot;delta&quot;:{&quot;content&quot;:&quot;你&quot;}}]}
+data: {&quot;choices&quot;:[{&quot;delta&quot;:{&quot;content&quot;:&quot;好&quot;}}]}
+data: [DONE]
+
+格式2 - 带事件类型：
+event: message
+data: hello
+
+格式3 - 纯 JSON 每行一条：
+{&quot;content&quot;:&quot;你&quot;}
+{&quot;content&quot;:&quot;好&quot;}
+[DONE]"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">默认延迟时间 (ms)</label>
+          <input type="number" class="form-input" id="batchDefaultDelay" value="100" min="0" style="width: 150px;">
+        </div>
+        <div class="form-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="batchReplaceAll" checked>
+            <label for="batchReplaceAll">替换现有消息（取消勾选则追加）</label>
+          </div>
+        </div>
+        <div class="tip-box" style="margin-top: 12px;">
+          <strong>提示：</strong>直接从浏览器 Network 面板的 EventStream 标签复制 SSE 数据即可
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeBatchImport()">取消</button>
+        <button class="btn btn-primary" onclick="doBatchImport()">导入</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 当前编辑的配置
+    let currentConfig = {
+      name: '',
+      description: '',
+      messages: [],
+      loop: false
+    };
+    let editingMessageIndex = -1;
+    let eventSource = null;
+
+    // 初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      loadConfigs();
+    });
+
+    // 加载配置列表
+    async function loadConfigs() {
+      try {
+        const res = await fetch('/api/configs');
+        const data = await res.json();
+        if (data.success) {
+          renderConfigList(data.data);
+        }
+      } catch (error) {
+        console.error('加载配置失败:', error);
+      }
+    }
+
+    // 渲染配置列表
+    function renderConfigList(configs) {
+      const list = document.getElementById('configList');
+      list.innerHTML = '';
+      
+      Object.entries(configs).forEach(([name, config]) => {
+        const li = document.createElement('li');
+        li.className = `config-item ${currentConfig.name === name ? 'active' : ''}`;
+        li.innerHTML = `
+          <div class="config-item-info" onclick="selectConfig('${name}')">
+            <div class="config-item-name">${name}</div>
+            <div class="config-item-desc">${config.description || '无描述'}</div>
+          </div>
+          <div class="config-item-actions">
+            <button class="btn-icon danger" onclick="deleteConfig('${name}', event)">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
+                <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+              </svg>
+            </button>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    // 选择配置
+    async function selectConfig(name) {
+      try {
+        const res = await fetch(`/api/config/${encodeURIComponent(name)}`);
+        const data = await res.json();
+        if (data.success) {
+          currentConfig = { ...data.data };
+          document.getElementById('configName').value = currentConfig.name || '';
+          document.getElementById('configDesc').value = currentConfig.description || '';
+          document.getElementById('configLoop').checked = currentConfig.loop || false;
+          renderMessages();
+          loadConfigs();
+        }
+      } catch (error) {
+        console.error('加载配置失败:', error);
+      }
+    }
+
+    // 创建新配置
+    function createNewConfig() {
+      currentConfig = {
+        name: '',
+        description: '',
+        messages: [{ data: 'Hello SSE!', delay: 1000 }],
+        loop: false
+      };
+      document.getElementById('configName').value = '';
+      document.getElementById('configDesc').value = '';
+      document.getElementById('configLoop').checked = false;
+      renderMessages();
+    }
+
+    // 保存当前配置
+    async function saveCurrentConfig() {
+      const name = document.getElementById('configName').value.trim();
+      if (!name) {
+        showToast('请输入配置名称', 'error');
+        return;
+      }
+
+      currentConfig.name = name;
+      currentConfig.description = document.getElementById('configDesc').value.trim();
+      currentConfig.loop = document.getElementById('configLoop').checked;
+
+      try {
+        const res = await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(currentConfig)
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast('保存成功', 'success');
+          loadConfigs();
+        } else {
+          showToast(data.error || '保存失败', 'error');
+        }
+      } catch (error) {
+        showToast('保存失败: ' + error.message, 'error');
+      }
+    }
+
+    // 删除配置
+    async function deleteConfig(name, event) {
+      event.stopPropagation();
+      if (!confirm(`确定要删除配置 "${name}" 吗？`)) return;
+
+      try {
+        const res = await fetch(`/api/config/${encodeURIComponent(name)}`, {
+          method: 'DELETE'
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast('删除成功', 'success');
+          if (currentConfig.name === name) {
+            createNewConfig();
+          }
+          loadConfigs();
+        } else {
+          showToast(data.error || '删除失败', 'error');
+        }
+      } catch (error) {
+        showToast('删除失败: ' + error.message, 'error');
+      }
+    }
+
+    // 渲染消息列表
+    function renderMessages() {
+      const list = document.getElementById('messageList');
+      list.innerHTML = '';
+
+      currentConfig.messages.forEach((msg, index) => {
+        const div = document.createElement('div');
+        div.className = 'message-item';
+        div.innerHTML = `
+          <div class="message-data" onclick="editMessage(${index})">${msg.data || JSON.stringify(msg)}</div>
+          <div class="message-delay">
+            <input type="number" value="${msg.delay || 0}" min="0" 
+                   onchange="updateMessageDelay(${index}, this.value)">
+            <span>ms</span>
+          </div>
+          <div style="display: flex; gap: 4px;">
+            <button class="btn-icon" onclick="moveMessage(${index}, -1)" ${index === 0 ? 'disabled' : ''}>↑</button>
+            <button class="btn-icon" onclick="moveMessage(${index}, 1)" ${index === currentConfig.messages.length - 1 ? 'disabled' : ''}>↓</button>
+            <button class="btn-icon danger" onclick="removeMessage(${index})">✕</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    // 添加消息
+    function addMessage() {
+      editingMessageIndex = -1;
+      document.getElementById('editMessageData').value = '';
+      document.getElementById('editMessageEvent').value = '';
+      document.getElementById('editMessageDelay').value = '100';
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    // 编辑消息
+    function editMessage(index) {
+      editingMessageIndex = index;
+      const msg = currentConfig.messages[index];
+      document.getElementById('editMessageData').value = msg.data || '';
+      document.getElementById('editMessageEvent').value = msg.event || '';
+      document.getElementById('editMessageDelay').value = msg.delay || 0;
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    // 保存编辑的消息
+    function saveEditMessage() {
+      const data = document.getElementById('editMessageData').value;
+      const event = document.getElementById('editMessageEvent').value.trim();
+      const delay = parseInt(document.getElementById('editMessageDelay').value) || 0;
+
+      const msg = { data, delay };
+      if (event) msg.event = event;
+
+      if (editingMessageIndex >= 0) {
+        currentConfig.messages[editingMessageIndex] = msg;
+      } else {
+        currentConfig.messages.push(msg);
+      }
+
+      closeEditModal();
+      renderMessages();
+    }
+
+    // 关闭编辑模态框
+    function closeEditModal() {
+      document.getElementById('editModal').style.display = 'none';
+    }
+
+    // 更新消息延迟
+    function updateMessageDelay(index, value) {
+      currentConfig.messages[index].delay = parseInt(value) || 0;
+    }
+
+    // 移动消息
+    function moveMessage(index, direction) {
+      const newIndex = index + direction;
+      if (newIndex < 0 || newIndex >= currentConfig.messages.length) return;
+      
+      const temp = currentConfig.messages[index];
+      currentConfig.messages[index] = currentConfig.messages[newIndex];
+      currentConfig.messages[newIndex] = temp;
+      renderMessages();
+    }
+
+    // 删除消息
+    function removeMessage(index) {
+      currentConfig.messages.splice(index, 1);
+      renderMessages();
+    }
+
+    // 打开批量导入模态框
+    function openBatchImport() {
+      document.getElementById('batchSSEData').value = '';
+      document.getElementById('batchDefaultDelay').value = '100';
+      document.getElementById('batchReplaceAll').checked = true;
+      document.getElementById('batchImportModal').style.display = 'flex';
+    }
+
+    // 关闭批量导入模态框
+    function closeBatchImport() {
+      document.getElementById('batchImportModal').style.display = 'none';
+    }
+
+    // 解析 SSE 数据
+    function parseSSEData(rawData, defaultDelay) {
+      const messages = [];
+      const lines = rawData.split('\n');
+      
+      let currentEvent = null;
+      let currentId = null;
+      let currentData = [];
+      
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        
+        // 空行表示一个事件结束
+        if (line === '') {
+          if (currentData.length > 0) {
+            const dataStr = currentData.join('\n');
+            const msg = { data: dataStr, delay: defaultDelay };
+            if (currentEvent) msg.event = currentEvent;
+            if (currentId) msg.id = currentId;
+            messages.push(msg);
+          }
+          currentEvent = null;
+          currentId = null;
+          currentData = [];
+          continue;
+        }
+        
+        // 解析 SSE 字段
+        if (line.startsWith('data:')) {
+          const data = line.substring(5).trim();
+          currentData.push(data);
+        } else if (line.startsWith('event:')) {
+          currentEvent = line.substring(6).trim();
+        } else if (line.startsWith('id:')) {
+          currentId = line.substring(3).trim();
+        } else if (line.startsWith(':')) {
+          // 注释，忽略
+          continue;
+        } else {
+          // 可能是纯 JSON 或纯文本格式（每行一条）
+          // 尝试作为独立的 data 处理
+          if (line.startsWith('{') || line.startsWith('[') || !line.includes(':')) {
+            messages.push({ data: line, delay: defaultDelay });
+          }
+        }
+      }
+      
+      // 处理最后一条消息（如果没有以空行结尾）
+      if (currentData.length > 0) {
+        const dataStr = currentData.join('\n');
+        const msg = { data: dataStr, delay: defaultDelay };
+        if (currentEvent) msg.event = currentEvent;
+        if (currentId) msg.id = currentId;
+        messages.push(msg);
+      }
+      
+      return messages;
+    }
+
+    // 执行批量导入
+    function doBatchImport() {
+      const rawData = document.getElementById('batchSSEData').value;
+      const defaultDelay = parseInt(document.getElementById('batchDefaultDelay').value) || 100;
+      const replaceAll = document.getElementById('batchReplaceAll').checked;
+      
+      if (!rawData.trim()) {
+        showToast('请粘贴 SSE 数据', 'error');
+        return;
+      }
+      
+      const parsedMessages = parseSSEData(rawData, defaultDelay);
+      
+      if (parsedMessages.length === 0) {
+        showToast('未解析到有效的 SSE 消息', 'error');
+        return;
+      }
+      
+      if (replaceAll) {
+        currentConfig.messages = parsedMessages;
+      } else {
+        currentConfig.messages = [...currentConfig.messages, ...parsedMessages];
+      }
+      
+      closeBatchImport();
+      renderMessages();
+      showToast(`成功导入 ${parsedMessages.length} 条消息`, 'success');
+    }
+
+    // 测试 SSE
+    function testSSE() {
+      const output = document.getElementById('previewOutput');
+      output.innerHTML = '';
+
+      // 关闭之前的连接
+      if (eventSource) {
+        eventSource.close();
+      }
+
+      const configName = document.getElementById('configName').value.trim() || 'default';
+      
+      // 先保存当前配置
+      saveCurrentConfig().then(() => {
+        // 创建 EventSource
+        eventSource = new EventSource(`/api/test-sse?config=${encodeURIComponent(configName)}`);
+
+        eventSource.onmessage = (event) => {
+          const div = document.createElement('div');
+          div.className = 'sse-event fade-in';
+          div.innerHTML = `
+            <div class="sse-event-type">data</div>
+            <div class="sse-event-data">${escapeHtml(event.data)}</div>
+          `;
+          output.appendChild(div);
+          output.scrollTop = output.scrollHeight;
+        };
+
+        eventSource.onerror = () => {
+          eventSource.close();
+          const div = document.createElement('div');
+          div.className = 'sse-event fade-in';
+          div.style.borderColor = 'var(--accent-warning)';
+          div.innerHTML = `
+            <div class="sse-event-type" style="color: var(--accent-warning)">连接关闭</div>
+            <div class="sse-event-data">SSE 流已结束</div>
+          `;
+          output.appendChild(div);
+        };
+      });
+    }
+
+    // HTML 转义
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // 显示 Toast
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
+

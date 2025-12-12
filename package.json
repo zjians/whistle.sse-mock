@@ -1,0 +1,25 @@
+{
+  "name": "whistle.sse-mock",
+  "version": "1.0.0",
+  "description": "Whistle 插件 - 模拟 SSE 流数据，支持自定义数据输入和流式输出",
+  "main": "index.js",
+  "keywords": [
+    "whistle",
+    "plugin",
+    "sse",
+    "server-sent-events",
+    "mock"
+  ],
+  "author": "",
+  "license": "MIT",
+  "homepage": "https://github.com/user/whistle.sse-mock",
+  "whistleConfig": {
+    "priority": 0,
+    "hintList": [
+      "sse-mock://default",
+      "sse-mock://chatgpt",
+      "sse-mock://{configName}"
+    ]
+  }
+}
+
