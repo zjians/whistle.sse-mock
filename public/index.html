@@ -333,7 +333,7 @@
 
     .message-item {
       display: grid;
-      grid-template-columns: 1fr 100px auto;
+      grid-template-columns: 36px 1fr 100px auto;
       gap: 12px;
       padding: 12px 16px;
       border-bottom: 1px solid var(--border-color);
@@ -342,6 +342,14 @@
 
     .message-item:last-child {
       border-bottom: none;
+    }
+
+    .message-index {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      user-select: none;
     }
 
     .message-data {
@@ -631,7 +639,7 @@
           <div style="display: flex; gap: 8px;">
             <button class="btn btn-ghost" onclick="saveCurrentConfig()">
               <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
-                <path d="M2 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H9.5a1 1 0 0 0-1 1v7.293l2.146-2.147a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-3-3a.5.5 0 1 1 .708-.708L7.5 9.293V2a2 2 0 0 1 2-2H14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h2.5a.5.5 0 0 1 0 1H2z"/>
+                <path d="M2 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4.414a1 1 0 0 0-.293-.707l-2.414-2.414A1 1 0 0 0 11.586 1H2zm4.5 3a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-1 0v-3a.5.5 0 0 1 .5-.5zm5 0a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-1 0v-3a.5.5 0 0 1 .5-.5zM3 9h10a1 1 0 0 1 1 1v3H2v-3a1 1 0 0 1 1-1z"/>
               </svg>
               保存
             </button>
@@ -651,13 +659,21 @@
           <div class="form-group">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
               <label class="form-label" style="margin-bottom: 0;">SSE 消息列表</label>
-              <button class="btn btn-ghost" onclick="openBatchImport()" style="padding: 4px 12px; font-size: 12px;">
-                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="margin-right: 4px;">
-                  <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
-                  <path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/>
-                </svg>
-                批量导入
-              </button>
+              <div style="display: flex; gap: 8px;">
+                <button class="btn btn-ghost" onclick="openBatchImport()" style="padding: 4px 12px; font-size: 12px;">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="margin-right: 4px;">
+                    <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                    <path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/>
+                  </svg>
+                  批量导入
+                </button>
+                <button class="btn btn-ghost" id="editBatchBtn" onclick="openBatchEdit()" style="padding: 4px 12px; font-size: 12px;" disabled>
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="margin-right: 4px;">
+                    <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293l6.5-6.5zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/>
+                  </svg>
+                  编辑数据
+                </button>
+              </div>
             </div>
             <div class="message-editor">
               <div class="message-list" id="messageList">
@@ -936,6 +952,7 @@ data: hello
         const div = document.createElement('div');
         div.className = 'message-item';
         div.innerHTML = `
+          <div class="message-index">${index + 1}</div>
           <div class="message-data" onclick="editMessage(${index})">${msg.data || JSON.stringify(msg)}</div>
           <div class="message-delay">
             <input type="number" value="${msg.delay || 0}" min="0" 
@@ -950,6 +967,9 @@ data: hello
         `;
         list.appendChild(div);
       });
+      
+      // 更新编辑数据按钮状态
+      updateEditBatchBtnState();
     }
 
     // 添加消息
@@ -1028,6 +1048,49 @@ data: hello
     // 关闭批量导入模态框
     function closeBatchImport() {
       document.getElementById('batchImportModal').style.display = 'none';
+    }
+
+    // 将消息数组转换为 SSE 格式文本
+    function messagesToSSEText(messages) {
+      let text = '';
+      for (const msg of messages) {
+        if (msg.event) {
+          text += `event: ${msg.event}\n`;
+        }
+        if (msg.id) {
+          text += `id: ${msg.id}\n`;
+        }
+        text += `data: ${msg.data || ''}\n`;
+        // 添加延时注释（方便用户了解）
+        if (msg.delay !== undefined && msg.delay !== 100) {
+          text += `# delay: ${msg.delay}ms\n`;
+        }
+        text += '\n';
+      }
+      return text.trim();
+    }
+
+    // 打开编辑数据模态框
+    function openBatchEdit() {
+      if (currentConfig.messages.length === 0) {
+        showToast('当前没有数据可编辑', 'error');
+        return;
+      }
+      
+      // 将当前消息转换为 SSE 格式预填充
+      const sseText = messagesToSSEText(currentConfig.messages);
+      document.getElementById('batchSSEData').value = sseText;
+      document.getElementById('batchDefaultDelay').value = '100';
+      document.getElementById('batchReplaceAll').checked = true;
+      document.getElementById('batchImportModal').style.display = 'flex';
+    }
+
+    // 更新编辑数据按钮状态
+    function updateEditBatchBtnState() {
+      const btn = document.getElementById('editBatchBtn');
+      if (btn) {
+        btn.disabled = currentConfig.messages.length === 0;
+      }
     }
 
     // 解析 SSE 数据
