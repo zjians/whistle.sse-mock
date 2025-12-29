@@ -19,11 +19,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/user/whistle.sse-mock.git"
+    "url": "https://github.com/zjians/whistle.sse-mock"
   },
-  "homepage": "https://github.com/user/whistle.sse-mock",
+  "homepage": "https://github.com/zjians/whistle.sse-mock",
   "bugs": {
-    "url": "https://github.com/user/whistle.sse-mock/issues"
+    "url": "https://github.com/zjians/whistle.sse-mock/issues"
   },
   "files": [
     "index.js",
