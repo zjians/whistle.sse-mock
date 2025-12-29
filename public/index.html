@@ -536,6 +536,87 @@
       max-height: 80vh;
       overflow: hidden;
       box-shadow: var(--shadow-lg);
+      transition: all 0.3s ease;
+    }
+
+    .modal.fullscreen {
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+      max-height: 100%;
+      border-radius: 0;
+    }
+
+    .modal.fullscreen .modal-body {
+      max-height: calc(100vh - 140px);
+    }
+
+    .modal.fullscreen #batchSSEData {
+      min-height: calc(100vh - 280px);
+    }
+
+    /* 全屏编辑器 */
+    .fullscreen-editor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10000;
+      background: var(--bg-primary);
+      display: none;
+      flex-direction: column;
+    }
+
+    .fullscreen-editor.active {
+      display: flex;
+    }
+
+    .fullscreen-editor-header {
+      padding: 16px 24px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .fullscreen-editor-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .fullscreen-editor-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .fullscreen-editor-body {
+      flex: 1;
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    .fullscreen-editor textarea {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 16px;
+      resize: none;
+      line-height: 1.6;
+    }
+
+    .fullscreen-editor textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
     }
 
     .modal-header {
@@ -755,12 +836,37 @@
     </div>
   </div>
 
+  <!-- 全屏编辑器 -->
+  <div class="fullscreen-editor" id="fullscreenEditor">
+    <div class="fullscreen-editor-header">
+      <div class="fullscreen-editor-title" id="fullscreenEditorTitle">编辑 SSE 数据</div>
+      <div class="fullscreen-editor-actions">
+        <button class="btn btn-ghost" onclick="closeFullscreenEditor()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M5.5 0a.5.5 0 0 1 .5.5v4A1.5 1.5 0 0 1 4.5 6h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5zm5 0a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 10 4.5v-4a.5.5 0 0 1 .5-.5zM0 10.5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 6 11.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5zm10 0a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0v-4z"/>
+          </svg>
+          退出全屏
+        </button>
+      </div>
+    </div>
+    <div class="fullscreen-editor-body">
+      <textarea id="fullscreenTextarea" placeholder="粘贴或编辑 SSE 数据..."></textarea>
+    </div>
+  </div>
+
   <!-- 批量导入模态框 -->
   <div class="modal-overlay" id="batchImportModal" style="display: none;">
-    <div class="modal" style="max-width: 800px;">
+    <div class="modal" id="batchModal" style="max-width: 800px;">
       <div class="modal-header">
-        <span class="modal-title">批量导入 SSE 数据</span>
-        <button class="btn-icon" onclick="closeBatchImport()">✕</button>
+        <span class="modal-title" id="batchModalTitle">批量导入 SSE 数据</span>
+        <div style="display: flex; gap: 4px;">
+          <button class="btn-icon" id="fullscreenBtn" onclick="enterFullscreen()" title="全屏编辑">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M1.5 1a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0v-4A1.5 1.5 0 0 1 1.5 0h4a.5.5 0 0 1 0 1h-4zM10 .5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 16 1.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5zM.5 10a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 0 14.5v-4a.5.5 0 0 1 .5-.5zm15 0a.5.5 0 0 1 .5.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5z"/>
+            </svg>
+          </button>
+          <button class="btn-icon" onclick="closeBatchImport()">✕</button>
+        </div>
       </div>
       <div class="modal-body">
         <div class="form-group">
@@ -816,6 +922,16 @@ data: hello
     // 初始化
     document.addEventListener('DOMContentLoaded', () => {
       loadConfigs();
+      
+      // ESC 键退出全屏
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const fullscreenEditor = document.getElementById('fullscreenEditor');
+          if (fullscreenEditor.classList.contains('active')) {
+            closeFullscreenEditor();
+          }
+        }
+      });
     });
 
     // 加载配置列表
@@ -1042,12 +1158,42 @@ data: hello
       document.getElementById('batchSSEData').value = '';
       document.getElementById('batchDefaultDelay').value = '100';
       document.getElementById('batchReplaceAll').checked = true;
+      document.getElementById('batchModalTitle').textContent = '批量导入 SSE 数据';
       document.getElementById('batchImportModal').style.display = 'flex';
     }
 
     // 关闭批量导入模态框
     function closeBatchImport() {
       document.getElementById('batchImportModal').style.display = 'none';
+    }
+
+    // 进入全屏编辑
+    function enterFullscreen() {
+      const modalTitle = document.getElementById('batchModalTitle').textContent;
+      const textarea = document.getElementById('batchSSEData');
+      const fullscreenTextarea = document.getElementById('fullscreenTextarea');
+      
+      // 同步内容到全屏编辑器
+      fullscreenTextarea.value = textarea.value;
+      document.getElementById('fullscreenEditorTitle').textContent = modalTitle;
+      
+      // 显示全屏编辑器
+      document.getElementById('fullscreenEditor').classList.add('active');
+      
+      // 聚焦到全屏编辑器
+      setTimeout(() => fullscreenTextarea.focus(), 100);
+    }
+
+    // 退出全屏编辑
+    function closeFullscreenEditor() {
+      const textarea = document.getElementById('batchSSEData');
+      const fullscreenTextarea = document.getElementById('fullscreenTextarea');
+      
+      // 同步内容回模态框
+      textarea.value = fullscreenTextarea.value;
+      
+      // 隐藏全屏编辑器
+      document.getElementById('fullscreenEditor').classList.remove('active');
     }
 
     // 将消息数组转换为 SSE 格式文本
@@ -1082,6 +1228,7 @@ data: hello
       document.getElementById('batchSSEData').value = sseText;
       document.getElementById('batchDefaultDelay').value = '100';
       document.getElementById('batchReplaceAll').checked = true;
+      document.getElementById('batchModalTitle').textContent = '编辑 SSE 数据';
       document.getElementById('batchImportModal').style.display = 'flex';
     }
 

@@ -1,0 +1,19 @@
+# 开发文件
+node_modules/
+.git/
+.gitignore
+.DS_Store
+
+# 用户配置数据（不发布，用户安装后会自动生成）
+data/config.json
+
+# 编辑器配置
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 测试文件
+test/
+*.test.js
+
