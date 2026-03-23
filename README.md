@@ -13,7 +13,19 @@
 
 ## 安装
 
-### 方式一：使用 lack 脚手架（官方推荐）
+
+### 方式一：使用npm直接安装
+
+```bash
+# 全局安装 lack
+npm i -g whistle.sse-mock
+```
+### 方式二：直接在whistle里安装插件
+![安装](https://github.com/zjians/my-readme-img/blob/master/whistle-sse/anzhuang.png?raw=true)
+
+## 开发
+
+### 方式一：使用 lack 脚手架
 
 ```bash
 # 全局安装 lack
@@ -28,29 +40,6 @@ lack watch
 
 > 参考：[Whistle 插件开发指南](https://wproxy.org/docs/extensions/dev.html)
 
-### 方式二：本地安装
-
-```bash
-# 进入插件目录
-cd whistle.sse-mock
-
-# 使用 whistle 安装插件（在插件目录执行）
-w2 i
-```
-
-### 方式三：npm link
-
-```bash
-# 进入插件目录
-cd whistle.sse-mock
-
-# 链接到全局
-npm link
-
-# 重启 whistle
-w2 restart
-```
-
 ## 使用方法
 
 ### 1. 配置 SSE 数据
@@ -62,6 +51,12 @@ w2 restart
 - 为每条消息设置数据内容和延迟时间
 - 设置是否循环播放
 - 实时预览 SSE 输出效果
+  
+打开mock控制台：
+![打开控制台](https://github.com/zjians/my-readme-img/blob/master/whistle-sse/use.png?raw=true)
+
+编辑数据：
+![打开控制台](https://github.com/zjians/my-readme-img/blob/master/whistle-sse/shiyong.png?raw=true)
 
 ### 2. 添加 Whistle 规则
 
