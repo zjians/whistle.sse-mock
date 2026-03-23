@@ -1,6 +1,6 @@
 {
   "name": "whistle.sse-mock",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Whistle 插件 - 模拟 SSE (Server-Sent Events) 流数据，支持可视化配置、批量导入、分片延时输出",
   "main": "index.js",
   "keywords": [
